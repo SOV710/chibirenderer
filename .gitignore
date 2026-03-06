@@ -1,1 +1,4 @@
 /target
+
+# ignore output target
+output.ppm
