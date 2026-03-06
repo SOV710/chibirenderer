@@ -29,6 +29,7 @@ impl Canvas {
     }
 }
 
+#[cfg(any())]
 fn draw_line_v1(canvas: &mut Canvas, x0: usize, y0: usize, x1: usize, y1: usize, color: [u8; 3]) {
     let mut t = 0.0_f32;
     while t < 1.0 {
@@ -39,13 +40,26 @@ fn draw_line_v1(canvas: &mut Canvas, x0: usize, y0: usize, x1: usize, y1: usize,
     }
 }
 
+fn draw_line_v2(canvas: &mut Canvas, x0: usize, y0: usize, x1: usize, y1: usize, color: [u8; 3]) {
+    let dx = (x1 as i32 - x0 as i32).abs();
+    let dy = (y1 as i32 - y0 as i32).abs();
+    let steps = dx.max(dy) as usize;
+
+    for i in 0..=steps {
+        let t = i as f32 / steps as f32;
+        let x = (x0 as f32 + t * (x1 as f32 - x0 as f32)).round() as usize;
+        let y = (y0 as f32 + t * (y1 as f32 - y0 as f32)).round() as usize;
+        canvas.set_pixel(x, y, color);
+    }
+}
+
 fn main() {
     let mut canvas = Canvas::new(400, 400);
     // a shallow line
-    draw_line_v1(&mut canvas, 10, 50, 390, 80, [255, 255, 255]);
+    draw_line_v2(&mut canvas, 10, 50, 390, 80, [255, 255, 255]);
     // a steep line
-    draw_line_v1(&mut canvas, 50, 10, 80, 390, [255, 0, 0]);
+    draw_line_v2(&mut canvas, 50, 10, 80, 390, [255, 0, 0]);
     // a 45-degree line
-    draw_line_v1(&mut canvas, 10, 10, 390, 390, [0, 255, 0]);
+    draw_line_v2(&mut canvas, 10, 10, 390, 390, [0, 255, 0]);
     canvas.save_ppm("output.ppm");
 }
