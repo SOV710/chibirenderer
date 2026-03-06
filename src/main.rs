@@ -20,6 +20,12 @@ impl Canvas {
         self.pixels[y as usize * self.width + x as usize] = color;
     }
 
+    fn fill_row(&mut self, y: i32, x_left: i32, x_right: i32, color: [u8; 3]) {
+        for x in x_left..=x_right {
+            self.set_pixel(x, y, color);
+        }
+    }
+
     fn save_ppm(&self, path: &str) {
         use std::fmt::Write;
         let mut out = format!("P3\n{} {}\n255\n", self.width, self.height);
@@ -117,6 +123,49 @@ fn draw_line(canvas: &mut Canvas, x0: i32, y0: i32, x1: i32, y1: i32, color: [u8
     }
 }
 
+fn fill_triangle(
+    canvas: &mut Canvas,
+    p0: (i32, i32),
+    p1: (i32, i32),
+    p2: (i32, i32),
+    color: [u8; 3],
+) {
+    // sort vertices by y (p0 = top, p2 = bottom)
+    let mut pts = [p0, p1, p2];
+    pts.sort_by_key(|p| p.1);
+    let [p0, p1, p2] = pts;
+
+    if p0.1 == p2.1 {
+        return;
+    } // degenerate triangle
+
+    // helper: interpolate x on edge (a -> b) at scanline y
+    let lerp_x = |a: (i32, i32), b: (i32, i32), y: i32| -> i32 {
+        if a.1 == b.1 {
+            return a.0;
+        } // degenerate edge: return left endpoint
+        let t = (y - a.1) as f32 / (b.1 - a.1) as f32;
+        (a.0 as f32 + t * (b.0 - a.0) as f32) as i32
+    };
+
+    for y in p0.1..=p2.1 {
+        // left edge: always p0 -> p2 (the long edge)
+        let xl = lerp_x(p0, p2, y);
+
+        // right edge: p0 -> p1 for upper half, p1 -> p2 for lower half
+        let xr = if y < p1.1 {
+            lerp_x(p0, p1, y)
+        } else {
+            lerp_x(p1, p2, y)
+        };
+
+        let (xl, xr) = if xl < xr { (xl, xr) } else { (xr, xl) };
+        for x in xl..=xr {
+            canvas.set_pixel(x, y, color);
+        }
+    }
+}
+
 fn main() {
     let mut canvas = Canvas::new(400, 400);
     // a shallow line
@@ -131,6 +180,39 @@ fn main() {
     draw_line(&mut canvas, 10, 10, 500, 300, [255, 0, 255]);
     // a negative coordinates
     draw_line(&mut canvas, 10, 300, 390, -50, [0, 0, 255]);
+
+    // normal triangle
+    fill_triangle(
+        &mut canvas,
+        (200, 50),
+        (50, 350),
+        (350, 300),
+        [255, 100, 100],
+    );
+    // flat top
+    fill_triangle(
+        &mut canvas,
+        (50, 100),
+        (300, 100),
+        (175, 350),
+        [100, 255, 100],
+    );
+    // flat bottom
+    fill_triangle(
+        &mut canvas,
+        (175, 50),
+        (50, 300),
+        (300, 300),
+        [100, 100, 255],
+    );
+    // very thin / near-degenerate
+    fill_triangle(
+        &mut canvas,
+        (200, 100),
+        (201, 300),
+        (210, 200),
+        [255, 255, 0],
+    );
 
     canvas.save_ppm("output.ppm");
 }
