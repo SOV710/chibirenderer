@@ -7,3 +7,28 @@ This project's name is inspired by [[https://github.com/rui314/chibicc][chibicc]
 #+begin_quote
 "chibi" means "mini" or "small" in Japanese.
 #+end_quote
+
+** Quick Start
+
+#+begin_src sh
+git clone https://github.com/SOV710/chibirenderer.git
+cd chibirenderer
+cargo run
+./target/debug/chibirenderer
+#+end_src
+
+If it runs well, it will generate a image in ppm format.
+
+Use =feh= or any image viewer which supports ppm format well.
+
+Don't use =imv=, it has a bad support on ppm format.
+
+If you use =feh=, then
+
+#+begin_src
+feh ./output.ppm
+#+end_src
+
+** Guide
+
+Read my commit history, it's the best guide.
