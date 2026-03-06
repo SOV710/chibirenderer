@@ -53,6 +53,13 @@ fn draw_line_v2(canvas: &mut Canvas, x0: usize, y0: usize, x1: usize, y1: usize,
     }
 }
 
+// The original function signature uses usize for coordinates.
+// usize cannot represent negative numbers, which causes two problems:
+// 1. Lines drawn right-to-left or bottom-to-top will panic or wrap around silently.
+// 2. Coordinates from camera transforms can be negative before clipping,
+//    so forcing them into usize at the API boundary is a bug waiting to happen.
+// Fix: use i32 for all coordinates, and do bounds checking inside set_pixel.
+
 fn main() {
     let mut canvas = Canvas::new(400, 400);
     // a shallow line
@@ -61,5 +68,12 @@ fn main() {
     draw_line_v2(&mut canvas, 50, 10, 80, 390, [255, 0, 0]);
     // a 45-degree line
     draw_line_v2(&mut canvas, 10, 10, 390, 390, [0, 255, 0]);
+    // a right-to-left line
+    draw_line_v2(&mut canvas, 390, 50, 10, 50, [255, 255, 0]);
+    // a out-of-canvas line
+    draw_line_v2(&mut canvas, 10, 10, 500, 300, [255, 0, 255]);
+    // a negative coordinates
+    draw_line_v2(&mut canvas, 10, 300, 390, -50, [0, 0, 255]);
+
     canvas.save_ppm("output.ppm");
 }
