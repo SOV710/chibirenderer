@@ -1,0 +1,9 @@
+* Chibi Renderer: A toy rasterizer
+
+A toy project, write my toy soft rasterizer, in rust.
+
+This project's name is inspired by [[https://github.com/rui314/chibicc][chibicc]]
+
+#+begin_quote
+"chibi" means "mini" or "small" in Japanese.
+#+end_quote
