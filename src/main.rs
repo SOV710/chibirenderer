@@ -62,6 +62,7 @@ fn draw_line_v2(canvas: &mut Canvas, x0: usize, y0: usize, x1: usize, y1: usize,
 //    so forcing them into usize at the API boundary is a bug waiting to happen.
 // Fix: use i32 for all coordinates, and do bounds checking inside set_pixel.
 
+#[cfg(any())]
 fn draw_line_v3(canvas: &mut Canvas, x0: i32, y0: i32, x1: i32, y1: i32, color: [u8; 3]) {
     let dx = (x1 - x0).abs();
     let dy = (y1 - y0).abs();
@@ -78,20 +79,58 @@ fn draw_line_v3(canvas: &mut Canvas, x0: i32, y0: i32, x1: i32, y1: i32, color: 
     }
 }
 
+// Bresenham Line Algorithm
+fn draw_line(canvas: &mut Canvas, x0: i32, y0: i32, x1: i32, y1: i32, color: [u8; 3]) {
+    let dx = (x1 - x0).abs();
+    let dy = (y1 - y0).abs();
+
+    // step direction for each axis
+    let sx = if x0 < x1 { 1 } else { -1 };
+    let sy = if y0 < y1 { 1 } else { -1 };
+
+    let mut x = x0;
+    let mut y = y0;
+
+    // initial error: offset by dx/2 to center the rounding
+    let mut err = dx - dy;
+
+    loop {
+        canvas.set_pixel(x, y, color);
+
+        if x == x1 && y == y1 {
+            break;
+        }
+
+        let e2 = 2 * err;
+
+        // if error exceeds threshold, step in x
+        if e2 > -dy {
+            err -= dy;
+            x += sx;
+        }
+
+        // if error exceeds threshold, step in y
+        if e2 < dx {
+            err += dx;
+            y += sy;
+        }
+    }
+}
+
 fn main() {
     let mut canvas = Canvas::new(400, 400);
     // a shallow line
-    draw_line_v3(&mut canvas, 10, 50, 390, 80, [255, 255, 255]);
+    draw_line(&mut canvas, 10, 50, 390, 80, [255, 255, 255]);
     // a steep line
-    draw_line_v3(&mut canvas, 50, 10, 80, 390, [255, 0, 0]);
+    draw_line(&mut canvas, 50, 10, 80, 390, [255, 0, 0]);
     // a 45-degree line
-    draw_line_v3(&mut canvas, 10, 10, 390, 390, [0, 255, 0]);
+    draw_line(&mut canvas, 10, 10, 390, 390, [0, 255, 0]);
     // a right-to-left line
-    draw_line_v3(&mut canvas, 390, 50, 10, 50, [255, 255, 0]);
+    draw_line(&mut canvas, 390, 50, 10, 50, [255, 255, 0]);
     // a out-of-canvas line
-    draw_line_v3(&mut canvas, 10, 10, 500, 300, [255, 0, 255]);
+    draw_line(&mut canvas, 10, 10, 500, 300, [255, 0, 255]);
     // a negative coordinates
-    draw_line_v3(&mut canvas, 10, 300, 390, -50, [0, 0, 255]);
+    draw_line(&mut canvas, 10, 300, 390, -50, [0, 0, 255]);
 
     canvas.save_ppm("output.ppm");
 }
