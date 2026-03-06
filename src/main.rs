@@ -29,8 +29,23 @@ impl Canvas {
     }
 }
 
+fn draw_line_v1(canvas: &mut Canvas, x0: usize, y0: usize, x1: usize, y1: usize, color: [u8; 3]) {
+    let mut t = 0.0_f32;
+    while t < 1.0 {
+        let x = (x0 as f32 + t * (x1 as f32 - x0 as f32)) as usize;
+        let y = (y0 as f32 + t * (y1 as f32 - y0 as f32)) as usize;
+        canvas.set_pixel(x, y, color);
+        t += 0.01;
+    }
+}
+
 fn main() {
-    let mut canvas = Canvas::new(800, 600);
-    canvas.set_pixel(100, 200, [255, 255, 255]); // a white point
+    let mut canvas = Canvas::new(400, 400);
+    // a shallow line
+    draw_line_v1(&mut canvas, 10, 50, 390, 80, [255, 255, 255]);
+    // a steep line
+    draw_line_v1(&mut canvas, 50, 10, 80, 390, [255, 0, 0]);
+    // a 45-degree line
+    draw_line_v1(&mut canvas, 10, 10, 390, 390, [0, 255, 0]);
     canvas.save_ppm("output.ppm");
 }
